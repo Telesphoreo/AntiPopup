@@ -13,31 +13,12 @@ public class ConsoleMessages {
     };
 
     public static final String[] ASK_SETUP = {
-            "----------------------[ READ ME ]----------------------",
-            "This is your first startup with AntiPopup.",
-            "Run command 'antipopup setup' to disable",
-            "enforce-secure-profile for better experience.",
-            "This will not force players to sign their messages.",
-            "Thanks for using AntiPopup!",
-            "-------------------------------------------------------"
-    };
-
-    public static final String[] ASK_BSTATS = {
-            "------------------------[ READ ME ]------------------------",
-            "This is your first startup with AntiPopup.",
-            "I would like to kindly ask you to enable bstats",
-            "configuration value to help me improve AntiPopup.",
-            "Because I respect your freedom it's disabled by default.",
-            "Thanks for using AntiPopup! (you will not see this again)",
-            "-----------------------------------------------------------"
+            "Automatic setup is off. To disable enforce-secure-profile and restart, run antipopup setup."
     };
 
     public static final String[] SETUP_SUCCESS = {
-            "-----------------[ READ ME ]-----------------",
-            "Plugin is set up fully now. We changed value",
-            "of enforce-secure-chat in server.properties.",
-            "Server will restart in five seconds.",
-            "---------------------------------------------"
+            "AntiPopup disabled enforce-secure-profile in server.properties.",
+            "AntiPopup will request a restart in five seconds."
     };
 
     public static final String[] EXPERIMENTAL_SUPPORT = {

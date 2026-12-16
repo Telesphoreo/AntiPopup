@@ -1,34 +1,19 @@
-**For faster updates, priority support and a discord role purchase AntiPopup Pro on Polymart.**  
-Click the button below for more details.
+﻿# AntiPopup
 
-[<img src="https://images.polymart.org/resource/4921/default.jpg" width="480" alt="Download AntiPopup Pro on Polymart.org" title="Download AntiPopup Pro on Polymart.org">](https://polymart.org/resource/antipopup-pro.4921)
+Gets rid of the "Chat messages can't be verified" popup. Chat still looks the same. AntiPopup sends it as system chat so players can't report it in-game.
 
-**What is this plugin?** \
-AntiPopup is a plugin aiming to remove chat reporting system entirely using packets. It also has unique feature - blocks the new annoying popup (below) even if your server doesn't enforce chat reporting (please don't enforce it). \
-My plugin is also the safest to use, chance of breaking a different plugin is unlikely, I'd even say impossible. Note that some plugins might break it, report that to me. \
-![](https://cdn.discordapp.com/attachments/834878536816525344/1002561207603048468/unknown.png)
+[Grab the jar](https://github.com/Telesphoreo/AntiPopup/releases) and drop it in `plugins/`. Using Velocity? Put the same jar on the proxy **and** the backends. PacketEvents is bundled.
 
-**How to install?**\
-Plug and play, nothing else for you to do. \
-Optionally you can run **antipopup setup** in console, recommended. \
-If you use viaversion on bungeecord install AntiPopup ViaVersion addon.
+**Heads up** — if `enforce-secure-profile` is on, AntiPopup turns it off and requests a restart. Want to leave it alone? Copy [config.yml](shared/src/main/resources/config.yml) to `plugins/AntiPopup/config.yml` and set `auto-setup: false` before you start the server.
 
-**Commands** \
-**antipopup setup** - Disables **enforce-secure-profile** in server.properties (console only). \
-**antipopup reload** - Reloads configuration.
+Run `antipopup reload` in the server console to reload the config. For manual setup, run `antipopup setup`.
 
-**Faq** \
-Q: What if my server runs an older version? \
-A: If you use viaversion and antipopup, 1.19.1+ players will not see popup. \
-Q: Will it work with ViaFabric? \
-A: Popup will be shown for 1.19.2 clients spoofing to 1.19, nothing I can fix on my side.
+## Building
 
-**Support Me!** \
-Donations are not required but they help me assign more time to improve the software. After donating message me on discord to add you to supporters list on marketplaces.
+Use JDK 25 and run `./gradlew build`. Grab the jar from `build/libs/`.
 
-Available options are: \
-[![liberapay](https://liberapay.com/assets/widgets/donate.svg "")](https://liberapay.com/Kaspian/donate "")
-[![ko-fi](https://i.imgur.com/TUJMO7O.png "")](https://ko-fi.com/kaspiandev "")
+Run `./gradlew runServer` for Paper 26.4 on Java 25. For older versions, install the matching JDK and add `"-Pmc=1.19.2"` (Java 17) or `"-Pmc=1.21.11"` (Java 21).
 
-**Need Help?** \
-Message me on [matrix](https://matrix.to/#/#future-project:matrix.org) or [discord](https://discord.gg/eak2zA4s6m).
+If you accept the [Minecraft EULA](https://aka.ms/MinecraftEULA), run `./gradlew e2e -PacceptEula=true` to test chat through Paper and Velocity. You'll need Python 3.
+
+Forked from [KaspianDev/AntiPopup](https://github.com/KaspianDev/AntiPopup).

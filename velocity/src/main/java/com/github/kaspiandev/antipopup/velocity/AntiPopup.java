@@ -21,7 +21,7 @@ import java.nio.file.Path;
 @Plugin(
         id = "antipopup",
         name = "AntiPopup",
-        authors = "KaspianDev",
+        authors = {"KaspianDev", "Telesphoreo"},
         version = BuildConstants.VERSION
 )
 public class AntiPopup {

@@ -1,67 +1,31 @@
 name: Release
 
-on:
-  push:
-  workflow_dispatch:
+on: workflow_dispatch
+
+permissions:
+  contents: write
 
 jobs:
-  build:
-
-    if: "github.event_name == 'workflow_dispatch'"
-    runs-on: ubuntu-22.04
-
+  release:
+    runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v2.4.2
-    - name: Set up JDK 21
-      uses: actions/setup-java@v4
-      with:
-        java-version: 21
-        distribution: temurin
-        cache: gradle
-          
-    - name: Make gradlew executable
-      run: chmod +x ./gradlew
-          
-    - name: Build artifacts
-      run: ./gradlew build
-
-    - name: Set outputs
-      id: vars
-      run: echo "::set-output name=sha_short::$(git rev-parse --short HEAD)"
-
-    - uses: avakar/tag-and-release@v1
-      id: release
-      with:
-        tag_name: ${{ steps.vars.outputs.sha_short }}
-        draft: true
-      env:
-        GITHUB_TOKEN: ${{ github.token }}
-
-    - name: Clean useless artifacts
-      run: |
-        rm -f \
-          build/libs/*-dev.jar \
-          build/libs/*-dev-all.jar
-
-    #- name: Generate Checksum
-    #  uses: jmgilman/actions-generate-checksum@v1.0.1
-    #  with:
-    #    method: md5
-    #    patterns: build/libs/AntiPopup-*.jar
-        
-    #- name: upload file on release
-    #  uses: Fhwang0926/upload-release-asset@v1.1.17
-    #  with:
-    #    upload_url: ${{ steps.release.outputs.upload_url }}
-    #    asset_name: checksum.txt
-    #  env:
-    #    GITHUB_TOKEN: ${{ github.token }}
-        
-    - name: Upload artifacts & release assets
-      uses: nanoufo/action-upload-artifacts-and-release-assets@v2.0
-      with:
-        path: build/libs/AntiPopup-*.jar
-        release-upload-url: ${{ steps.release.outputs.upload_url }}
-        upload-release-files: true
-      env:
-        GITHUB_TOKEN: ${{ github.token }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: gradle
+      - run: ./gradlew build --no-daemon
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          jars=(build/libs/AntiPopup-*.jar)
+          test "${#jars[@]}" -eq 1
+          jar="${jars[0]}"
+          test -f "$jar"
+          tag="v$(basename "$jar" .jar | sed 's/^AntiPopup-//')"
+          gh release create "$tag" "$jar" --target "$GITHUB_SHA" --title "$tag" --draft --generate-notes

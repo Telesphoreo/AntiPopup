@@ -24,10 +24,6 @@ public class APConfig {
                                .build());
     }
 
-    public boolean isBstats() {
-        return document.getBoolean("bstats");
-    }
-
     public boolean isFilterNotSecure() {
         return document.getBoolean("filter-not-secure");
     }
@@ -62,14 +58,6 @@ public class APConfig {
 
     public void setFirstRun(boolean value) {
         document.set("first-run", value);
-    }
-
-    public boolean isAskBstats() {
-        return document.getBoolean("ask-bstats");
-    }
-
-    public void setAskBstats(boolean value) {
-        document.set("ask-bstats", value);
     }
 
     public boolean isSetupMode() {

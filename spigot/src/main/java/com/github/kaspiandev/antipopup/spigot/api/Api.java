@@ -8,7 +8,6 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.Properties;
-import java.util.concurrent.TimeUnit;
 
 import static org.bukkit.Bukkit.getLogger;
 import static org.bukkit.Bukkit.getServer;
@@ -38,10 +37,10 @@ public class Api {
                         throw new RuntimeException(ex);
                     }
                     ConsoleMessages.log(ConsoleMessages.SETUP_SUCCESS, getLogger()::warning);
-                    AntiPopup.getFoliaLib().getImpl().runLater(() -> {
+                    AntiPopup.getInstance().runLater(time, () -> {
                         PacketEvents.getAPI().terminate();
                         getServer().spigot().restart();
-                    }, time * 50L, TimeUnit.MILLISECONDS);
+                    });
                 } else if (!silent) {
                     getLogger().info("AntiPopup has been already set up.");
                 }
