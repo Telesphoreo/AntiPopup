@@ -34,8 +34,10 @@ tasks.jar { enabled = false }
 tasks.shadowJar { archiveClassifier.set("") }
 tasks.build { dependsOn(tasks.shadowJar) }
 
-val minecraft = providers.gradleProperty("mc").getOrElse("26.4")
-val serverJava = when (minecraft.substringBefore("-").split(".").take(2).joinToString(".")) {
+val minecraft = providers.gradleProperty("mc").getOrElse("latest")
+val velocity = providers.gradleProperty("velocity").getOrElse("latest")
+require(listOf(minecraft, velocity).all { it.matches(Regex("[A-Za-z0-9][A-Za-z0-9.-]*")) })
+val serverJava = providers.gradleProperty("serverJava").orNull?.toInt() ?: when (minecraft.substringBefore("-").split(".").take(2).joinToString(".")) {
     "1.19" -> 17
     "1.20", "1.21" -> 21
     else -> 25
@@ -45,22 +47,36 @@ val serverLauncher = javaToolchains.launcherFor {
 }
 
 tasks.runServer {
-    minecraftVersion(minecraft)
+    val version = if (minecraft == "latest") "26.4" else minecraft
+    minecraftVersion(version)
     javaLauncher.set(serverLauncher)
-    runDirectory.set(layout.projectDirectory.dir("run/paper-$minecraft"))
+    runDirectory.set(layout.projectDirectory.dir("run/paper-$version"))
     jvmArgs("-Xmx2G")
 }
 
-tasks.register<Exec>("e2e") {
-    group = "verification"
-    description = "Check chat through Paper and Velocity on loopback."
-    val plugin = tasks.shadowJar.flatMap { it.archiveFile }
-    inputs.file(plugin)
-    val accepted = providers.gradleProperty("acceptEula").orNull == "true"
-    val python = providers.gradleProperty("python").getOrElse("python")
-    doFirst {
-        check(accepted) { "If you accept https://aka.ms/MinecraftEULA, run with -PacceptEula=true." }
-        args("--java", serverLauncher.get().executablePath.asFile, "--mc", minecraft)
+val pluginJar = tasks.shadowJar.flatMap { it.archiveFile }
+
+testing.suites.register<JvmTestSuite>("e2e") {
+    useJUnitJupiter("6.1.3")
+    dependencies {
+        implementation("com.google.code.gson:gson:2.15.0")
     }
-    commandLine(python, "e2e.py", "--accept-eula", plugin.get().asFile)
+    targets.all {
+        testTask.configure {
+            description = "Test the packaged AntiPopup jar on Paper $minecraft and Velocity $velocity."
+            javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(25)) })
+            inputs.file(pluginJar)
+            outputs.upToDateWhen { false }
+            val suite = "$minecraft-$velocity"
+            binaryResultsDirectory.set(layout.buildDirectory.dir("test-results/e2e/$suite/binary"))
+            reports.junitXml.outputLocation.set(layout.buildDirectory.dir("test-results/e2e/$suite"))
+            reports.html.outputLocation.set(layout.buildDirectory.dir("reports/tests/e2e/$suite"))
+            systemProperty("antipopup.jar", pluginJar.get().asFile.absolutePath)
+            systemProperty("minecraft", minecraft)
+            systemProperty("velocity", velocity)
+            systemProperty("paper.java", serverLauncher.get().executablePath.asFile.absolutePath)
+            testLogging.showStandardStreams = true
+            testLogging.events("passed", "failed")
+        }
+    }
 }
