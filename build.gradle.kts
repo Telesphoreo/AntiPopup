@@ -11,7 +11,8 @@ fun gitOutput(vararg args: String) = providers.exec {
 check(gitOutput("rev-parse", "--is-shallow-repository") == "false") {
     "AntiPopup needs the full Git history to count commits. Run git fetch --unshallow."
 }
-val releaseDate = providers.gradleProperty("releaseDate").get()
+val releaseDate = providers.gradleProperty("releaseDate").orNull
+    ?: gitOutput("show", "-s", "--format=%cs", "HEAD").replace('-', '.')
 val buildNumber = gitOutput("rev-list", "--count", "HEAD")
 
 allprojects {
