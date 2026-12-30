@@ -1,7 +1,7 @@
 plugins {
     java
     id("com.gradleup.shadow") version "9.6.1"
-    id("xyz.jpenilla.run-paper") version "3.1.0"
+    id("xyz.jpenilla.run-paper") version "3.2.0"
 }
 
 fun gitOutput(vararg args: String) = providers.exec {
@@ -48,7 +48,7 @@ val serverLauncher = javaToolchains.launcherFor {
 }
 
 tasks.runServer {
-    val version = if (minecraft == "latest") "26.4" else minecraft
+    val version = if (minecraft == "latest") "26.4.1" else minecraft
     minecraftVersion(version)
     javaLauncher.set(serverLauncher)
     runDirectory.set(layout.projectDirectory.dir("run/paper-$version"))

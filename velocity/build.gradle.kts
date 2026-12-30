@@ -12,8 +12,8 @@ dependencies {
     val api = "com.velocitypowered:velocity-api:$velocityVersion"
     compileOnly(api)
     annotationProcessor(api)
-    compileOnly("io.netty:netty-transport:4.1.118.Final")
-    compileOnly("com.google.code.gson:gson:2.11.0")
+    compileOnly("io.netty:netty-transport:4.2.22.Final")
+    compileOnly("com.google.code.gson:gson:2.15.0")
     implementation(project(":shared"))
 }
 

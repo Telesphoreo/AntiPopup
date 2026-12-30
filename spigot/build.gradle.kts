@@ -6,9 +6,9 @@ plugins {
 dependencies {
     implementation(project(":shared"))
     compileOnly("io.papermc.paper:paper-api:1.20.1-R0.1-SNAPSHOT")
-    compileOnly("io.netty:netty-transport:4.1.118.Final")
-    compileOnly("org.apache.logging.log4j:log4j-core:2.19.0")
-    implementation("org.bstats:bstats-bukkit:3.0.0")
+    compileOnly("io.netty:netty-transport:4.2.22.Final")
+    compileOnly("org.apache.logging.log4j:log4j-core:2.26.1")
+    implementation("org.bstats:bstats-bukkit:3.2.1")
 }
 
 tasks.shadowJar {

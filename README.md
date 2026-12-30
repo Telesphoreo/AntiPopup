@@ -12,7 +12,7 @@ Run `antipopup reload` in the server console to reload the config. For manual se
 
 Use JDK 25 and run `./gradlew build`. Grab the jar from `build/libs/`.
 
-Run `./gradlew runServer` for Paper 26.4 on Java 25. For older versions, install the matching JDK and add `"-Pmc=1.19.2"` (Java 17) or `"-Pmc=1.21.11"` (Java 21).
+Run `./gradlew runServer` for Paper 26.4.1 on Java 25. For older versions, install the matching JDK and add `"-Pmc=1.21.11"` (Java 21).
 
 Run `./gradlew e2e` to test two players chatting on the latest Paper and Velocity. To pick versions, run `./gradlew e2e "-Pmc=1.21.11" "-Pvelocity=4.4.1"`.
 
