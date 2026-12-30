@@ -2,7 +2,7 @@
 
 Gets rid of the "Chat messages can't be verified" popup. Chat still looks the same. AntiPopup sends it as system chat so players can't report it in-game.
 
-[Grab the jar](https://github.com/Telesphoreo/AntiPopup/releases) and drop it in `plugins/`. Using Velocity? Put the same jar on the proxy **and** the backends. PacketEvents is bundled.
+[Grab the jar](https://github.com/Telesphoreo/AntiPopup/releases) and drop it in `plugins/`. Using Velocity? Put the same jar on the proxy **and** the backends. Supports Minecraft 26.1+ (and Mojang-mapped Paper 1.20.5+) with no external packet library required.
 
 If `enforce-secure-profile` is on, AntiPopup turns it off and requests a restart. Want to leave it alone? Copy [config.yml](shared/src/main/resources/config.yml) to `plugins/AntiPopup/config.yml` and set `auto-setup: false` before you start the server.
 

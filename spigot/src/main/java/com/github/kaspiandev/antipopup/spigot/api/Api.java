@@ -2,7 +2,6 @@ package com.github.kaspiandev.antipopup.spigot.api;
 
 import com.github.kaspiandev.antipopup.message.ConsoleMessages;
 import com.github.kaspiandev.antipopup.spigot.AntiPopup;
-import com.github.retrooper.packetevents.PacketEvents;
 
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -38,7 +37,7 @@ public class Api {
                     }
                     ConsoleMessages.log(ConsoleMessages.SETUP_SUCCESS, getLogger()::warning);
                     AntiPopup.getInstance().runLater(time, () -> {
-                        PacketEvents.getAPI().terminate();
+                        AntiPopup.getInstance().uninjectPackets();
                         getServer().spigot().restart();
                     });
                 } else if (!silent) {

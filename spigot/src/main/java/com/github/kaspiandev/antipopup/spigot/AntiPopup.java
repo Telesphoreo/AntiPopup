@@ -1,22 +1,11 @@
 package com.github.kaspiandev.antipopup.spigot;
 
 import com.github.kaspiandev.antipopup.config.APConfig;
-import com.github.kaspiandev.antipopup.listener.PacketEventsListener;
 import com.github.kaspiandev.antipopup.log.LogFilter;
 import com.github.kaspiandev.antipopup.message.ConsoleMessages;
 import com.github.kaspiandev.antipopup.spigot.api.Api;
-import com.github.kaspiandev.antipopup.spigot.hook.HookManager;
-import com.github.kaspiandev.antipopup.spigot.hook.viaversion.ViaVersionHook;
-import com.github.kaspiandev.antipopup.spigot.hook.viaversion.Via_1_19_to_1_19_1;
-import com.github.kaspiandev.antipopup.spigot.hook.viaversion.Via_1_20_4_to_1_20_5;
 import com.github.kaspiandev.antipopup.spigot.listeners.ChatListener;
-import com.github.kaspiandev.antipopup.spigot.listeners.PlayerChatListener;
-import com.github.kaspiandev.antipopup.spigot.platform.SpigotPlatform;
-import com.github.retrooper.packetevents.PacketEvents;
-import com.github.retrooper.packetevents.event.PacketListenerPriority;
-import com.github.retrooper.packetevents.manager.server.ServerManager;
-import com.github.retrooper.packetevents.manager.server.ServerVersion;
-import io.github.retrooper.packetevents.factory.spigot.SpigotPacketEventsBuilder;
+import com.github.kaspiandev.antipopup.spigot.packet.PacketInjector;
 import org.apache.logging.log4j.LogManager;
 import org.bstats.bukkit.Metrics;
 import org.bstats.charts.SimplePie;
@@ -34,6 +23,7 @@ public final class AntiPopup extends JavaPlugin {
     private static AntiPopup instance;
     private static File propertiesFile;
     private static APConfig config;
+    private PacketInjector packetInjector;
 
     public static File getPropertiesFile() {
         return propertiesFile;
@@ -46,10 +36,6 @@ public final class AntiPopup extends JavaPlugin {
     @Override
     public void onLoad() {
         instance = this;
-        PacketEvents.setAPI(SpigotPacketEventsBuilder.build(this));
-        PacketEvents.getAPI().getSettings().debug(false).checkForUpdates(false);
-        PacketEvents.getAPI().load();
-        getLogger().info("Loaded PacketEvents.");
     }
 
     @Override
@@ -61,38 +47,20 @@ public final class AntiPopup extends JavaPlugin {
             getLogger().warning("Config file could not be initialized.");
             throw new RuntimeException(ex);
         }
-        SpigotPlatform spigotPlatform = new SpigotPlatform(config);
         propertiesFile = new File(Bukkit.getWorldContainer().getParentFile(), config.getPropertiesLocation());
 
         Metrics metrics = new Metrics(this, 16308);
         metrics.addCustomChart(new SimplePie("runs_viaversion",
                 () -> Bukkit.getPluginManager().isPluginEnabled("ViaVersion") ? "Yes" : "No"));
 
-        ServerManager serverManager = PacketEvents.getAPI().getServerManager();
-
-        HookManager hookManager = new HookManager();
-        ViaVersionHook viaVersionHook = new ViaVersionHook();
-        viaVersionHook.addModifier(Via_1_19_to_1_19_1.class);
-        viaVersionHook.addModifier(Via_1_20_4_to_1_20_5.class);
-        hookManager.addHook(viaVersionHook);
-        hookManager.load();
-
         if (config.isClickableUrls()) {
             getServer().getPluginManager().registerEvents(new ChatListener(), this);
             getLogger().info("Enabled URL support.");
         }
 
-        PacketEvents.getAPI().getEventManager().registerListener(new PacketEventsListener(spigotPlatform), PacketListenerPriority.LOW);
-        PacketEvents.getAPI().getEventManager().registerListener(new PlayerChatListener(config), PacketListenerPriority.HIGH);
-        PacketEvents.getAPI().init();
-        getLogger().info("Initiated PacketEvents.");
-
-        if (config.isBlockChatReports()
-                && serverManager.getVersion().isOlderThan(ServerVersion.V_1_19_1)) {
-            config.setBlockChatReports(false);
-            ConsoleMessages.log(ConsoleMessages.BLOCKING_REPORTS_UNSUPPORTED, getLogger()::severe);
-            throw new IllegalStateException("Blocking chat reports was enabled but your server version isn't supported!");
-        }
+        packetInjector = new PacketInjector(config, getLogger());
+        packetInjector.inject();
+        getLogger().info("Injected packet handler.");
 
         Objects.requireNonNull(this.getCommand("antipopup")).setExecutor(new CommandRegister(config));
         getLogger().info("Commands registered.");
@@ -120,6 +88,12 @@ public final class AntiPopup extends JavaPlugin {
         });
     }
 
+    public void uninjectPackets() {
+        if (packetInjector != null) {
+            packetInjector.uninject();
+        }
+    }
+
     public void runLater(long ticks, Runnable task) {
         try {
             Bukkit.class.getMethod("getGlobalRegionScheduler");
@@ -139,8 +113,8 @@ public final class AntiPopup extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        PacketEvents.getAPI().terminate();
-        getLogger().info("Disabled PacketEvents.");
+        uninjectPackets();
+        getLogger().info("Removed packet handler.");
     }
 
 }
