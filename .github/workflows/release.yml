@@ -38,10 +38,11 @@ jobs:
           legacy_name="$(basename "$legacy_jar")"
 
           notes=$(printf '%s\n' \
-            '### Which jar to download' \
-            "- \`$jar_name\`: Use this on Minecraft 26.1+ (Spigot, Paper, Purpur, Folia), Mojang-mapped Paper 1.20.5+, and Velocity 4.4+. No PacketEvents bundled." \
-            "- \`$legacy_name\`: Use this if you still run 1.19.1 to 1.20.4, or an obfuscated Spigot build before 26.1. This is a frozen legacy build with PacketEvents and the old ViaVersion hooks bundled." \
-            '- On Velocity, drop the same jar into `plugins/` on both the proxy and your backend servers.')
+            '### Which file to download' \
+            "- \`$jar_name\`: Download this for Minecraft 26.1 and newer (Paper, Purpur, Spigot, Folia), Paper 1.20.5+, or Velocity 4.4+." \
+            "- \`$legacy_name\`: Download this if your server is on Minecraft 1.19.1 to 1.20.4 (or Spigot 1.20.5 to 1.21.11)." \
+            '' \
+            'Drop the jar into your `plugins` folder and restart. If you run Velocity, put it on both the proxy and your backend servers.')
 
           gh release create "$tag" "$jar" "$legacy_jar" \
             --target "$GITHUB_SHA" \
